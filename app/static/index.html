@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GoldenHour</title>
+  <meta name="description"
+    content="GoldenHour emergency ambulance dispatch system with live route tracking, hospital intake, and green corridor signalling." />
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+
+<body>
+  <!-- ══════════════ FROSTED NAVBAR ══════════════ -->
+  <nav class="glass-navbar" aria-label="Primary">
+    <div class="navbar-inner">
+      <a href="/" class="brand" aria-label="GoldenHour Home">
+        <div class="brand-icon">
+          <img src="/static/favicon.svg" alt="" width="32" height="32" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">GoldenHour</span>
+          <span class="brand-subtitle">Emergency Dispatch Console</span>
+        </div>
+      </a>
+
+      <div class="nav-tabs" aria-label="Sections">
+        <span class="nav-tab is-active" data-i18n="nav.dispatch">Dispatch</span>
+      </div>
+
+      <div class="top-controls">
+        <label class="control-chip">
+          <span data-i18n="controls.language">Language</span>
+          <select id="language-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="kn">ಕನ್ನಡ</option>
+          </select>
+        </label>
+        <button type="button" id="theme-toggle" class="theme-toggle">Dark mode</button>
+        <a class="role-switch" href="/admin" data-i18n="nav.admin">Hospital Admin</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="shell">
+    <!-- ══════════════ HERO GLASS CARD ══════════════ -->
+    <section class="hero-card glass-card">
+      <div class="hero-text">
+        <h1 data-i18n="hero.title">Emergency Ambulance Request</h1>
+        <p class="hero-description" data-i18n="hero.description">Share the patient location, review nearby hospitals, and dispatch with route visibility and hospital intake readiness.</p>
+      </div>
+      <div class="chip-row">
+        <div class="chip" data-i18n="hero.chipOperational">Operational Mode</div>
+        <div class="chip" data-i18n="hero.chipDistance">Distance Synced</div>
+        <div class="chip" data-i18n="hero.chipHospital">Hospital Ready</div>
+      </div>
+    </section>
+
+    <!-- ══════════════ SOS SECTION (FOCAL POINT) ══════════════ -->
+    <section id="request-stage" class="request-stage">
+      <div class="sos-card glass-card">
+        <form id="sos-form" class="sos-form">
+          <div class="sos-header">
+            <p class="sos-eyebrow" data-i18n="sos.eyebrow">SOS</p>
+            <h2 data-i18n="sos.title">Enter emergency details</h2>
+          </div>
+
+          <!-- Location -->
+          <div class="location-block">
+            <button type="button" id="locate-button" class="btn btn--locate">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="3" />
+                <line x1="12" y1="2" x2="12" y2="6" />
+                <line x1="12" y1="18" x2="12" y2="22" />
+                <line x1="2" y1="12" x2="6" y2="12" />
+                <line x1="18" y1="12" x2="22" y2="12" />
+              </svg>
+              <span data-i18n="actions.useCurrentLocation">Use Current Location</span>
+            </button>
+            <p id="location-status" class="status-line" role="status">Location not shared yet.</p>
+          </div>
+
+          <!-- Map -->
+          <div class="map-wrapper">
+            <div id="map"></div>
+          </div>
+
+          <!-- Form fields -->
+          <div class="field-grid">
+            <label class="field">
+              <span class="field-label" data-i18n="fields.patientName">Patient name</span>
+              <input id="patient-name" name="patient_name" autocomplete="name" placeholder="Unknown patient" data-i18n-placeholder="placeholders.patientName"
+                minlength="2" />
+            </label>
+            <label class="field">
+              <span class="field-label" data-i18n="fields.contactPhone">Contact phone</span>
+              <input id="contact-phone" name="contact_phone" inputmode="tel" autocomplete="tel" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label" data-i18n="fields.emergencyType">Emergency type</span>
+            <input id="emergency-type" name="emergency_type" required minlength="2"
+              placeholder="e.g. Heart attack, trauma, respiratory distress" data-i18n-placeholder="placeholders.emergencyType" />
+          </label>
+
+          <label class="field">
+            <span class="field-label" data-i18n="fields.criticalNotes">Critical notes</span>
+            <textarea id="critical-notes" name="critical_notes" rows="3"
+              placeholder="Blood group, allergies, visible symptoms, medication" data-i18n-placeholder="placeholders.criticalNotes"></textarea>
+          </label>
+
+          <!-- Hospitals -->
+          <div class="hospital-section">
+            <div class="section-line">
+              <h3 data-i18n="hospital.nearest">Nearest hospitals</h3>
+              <span id="hospital-count">Waiting for location</span>
+            </div>
+            <div id="hospital-list" class="hospital-list"></div>
+          </div>
+
+          <button type="submit" id="submit-button" class="btn btn--dispatch" data-i18n="actions.dispatchAmbulance">Dispatch Ambulance</button>
+          <p id="form-message" class="status-line" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ══════════════ SURVEILLANCE STAGE ══════════════ -->
+    <section id="surveillance-stage" class="surveillance-stage is-hidden">
+      <div class="glass-card surveillance-panel">
+        <div class="panel-heading">
+          <p class="sos-eyebrow" data-i18n="surveillance.eyebrow">Surveillance mode</p>
+          <h2 id="case-title">Awaiting SOS</h2>
+          <p id="case-subtitle" class="panel-note">Vitals begin after the ambulance reaches pickup and the patient is
+            loaded.</p>
+        </div>
+
+        <div class="status-strip" id="status-strip">
+          <span data-i18n="workflow.request">Request</span>
+          <span data-i18n="workflow.dispatch">Dispatch</span>
+          <span data-i18n="workflow.routeClearance">Route clearance</span>
+          <span data-i18n="workflow.monitor">Monitor</span>
+        </div>
+
+        <div class="case-grid">
+          <article><span data-i18n="metrics.requestId">Request ID</span><strong id="request-id">-</strong></article>
+          <article><span data-i18n="metrics.ambulanceUnit">Ambulance unit</span><strong id="ambulance-unit">-</strong></article>
+          <article><span data-i18n="metrics.traffic">Traffic</span><strong id="traffic-label">-</strong></article>
+          <article><span data-i18n="metrics.averageSpeed">Average speed</span><strong id="average-speed">-</strong></article>
+          <article><span data-i18n="metrics.routeEta">Route ETA</span><strong id="eta">-</strong></article>
+          <article><span data-i18n="metrics.distance">Distance</span><strong id="distance">-</strong></article>
+          <article><span data-i18n="metrics.remaining">Remaining</span><strong id="remaining-distance">-</strong></article>
+          <article><span data-i18n="metrics.arrivalSim">Arrival sim</span><strong id="arrival-countdown">-</strong></article>
+          <article><span data-i18n="metrics.trafficAlert">Traffic alert</span><strong id="alert-status">-</strong></article>
+        </div>
+
+        <!-- Journey progress -->
+        <section class="journey-panel">
+          <div class="section-line">
+            <h3 data-i18n="journey.title">Journey progress</h3>
+            <span id="journey-caption">Waiting for route lock</span>
+          </div>
+          <div class="journey-meta">
+            <strong id="journey-progress-value">0%</strong>
+            <span id="journey-progress-detail">0.0 km of 0.0 km covered</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="journey-progress-bar" class="progress-bar"></div>
+          </div>
+        </section>
+
+        <!-- Route map -->
+        <div class="route-board">
+          <div class="section-line">
+            <h3 data-i18n="route.title">Ambulance route</h3>
+            <span id="traffic-status">Live route from OSRM</span>
+          </div>
+          <div class="map-wrapper">
+            <div id="surveillance-map"></div>
+          </div>
+        </div>
+
+        <!-- Hospital intake dashboard -->
+        <section class="hospital-dashboard">
+          <div class="section-line">
+            <h3 data-i18n="intake.title">Hospital intake dashboard</h3>
+            <span id="intake-status">Waiting for dispatch</span>
+          </div>
+          <div class="intake-grid">
+            <article><span data-i18n="intake.receivingHospital">Receiving hospital</span><strong id="intake-hospital">-</strong></article>
+            <article><span data-i18n="intake.emergency">Emergency</span><strong id="intake-emergency">-</strong></article>
+            <article><span data-i18n="intake.authorityCall">Authority call</span><strong id="intake-authority">-</strong></article>
+            <article><span data-i18n="intake.criticalNotes">Critical notes</span><strong id="intake-notes">-</strong></article>
+          </div>
+        </section>
+
+        <!-- Vitals monitor -->
+        <div class="monitor">
+          <div class="metric criticality"><span data-i18n="vitals.status">Status</span><strong id="vital-status">-</strong></div>
+          <div class="metric"><span data-i18n="vitals.heartRate">Heart rate</span><strong><b id="heart-rate">-</b> bpm</strong></div>
+          <div class="metric"><span data-i18n="vitals.bloodPressure">Blood pressure</span><strong id="blood-pressure">-</strong></div>
+          <div class="metric"><span data-i18n="vitals.pulse">Pulse</span><strong><b id="pulse">-</b> bpm</strong></div>
+          <div class="metric"><span data-i18n="vitals.spo2">SpO2</span><strong><b id="spo2">-</b>%</strong></div>
+          <div class="metric"><span data-i18n="vitals.temperature">Temperature</span><strong><b id="temperature">-</b>C</strong></div>
+        </div>
+
+        <section class="chart-panel">
+          <div class="section-line">
+            <h3 data-i18n="chart.title">Patient vitals trend graph</h3>
+            <div class="chart-legend" aria-label="Graph legend">
+              <span class="legend-item"><i class="legend-swatch legend-heart"></i><span data-i18n="chart.heartRate">Heart rate</span></span>
+              <span class="legend-item"><i class="legend-swatch legend-bp"></i><span data-i18n="chart.bloodPressure">Blood pressure</span></span>
+              <span class="legend-item"><i class="legend-swatch legend-spo2"></i><span data-i18n="chart.oxygenLevel">Oxygen level</span></span>
+            </div>
+          </div>
+          <canvas id="heart-chart" width="900" height="220" aria-label="Patient vitals trend graph showing heart rate, blood pressure, and oxygen level"></canvas>
+        </section>
+
+        <div class="log-wrap">
+          <h3 data-i18n="log.title">Event log</h3>
+          <ul id="event-log"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/app.js" defer></script>
+</body>
+
+</html>

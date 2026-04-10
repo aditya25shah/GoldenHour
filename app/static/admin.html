@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GoldenHour Hospital Admin</title>
+    <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/admin.css" />
+  </head>
+  <body>
+    <main class="admin-shell">
+      <header class="admin-header">
+        <div>
+          <p class="eyebrow" data-i18n="admin.eyebrow">GoldenHour Admin</p>
+          <h1 data-i18n="admin.title">Hospital records console</h1>
+          <p class="lead" data-i18n="admin.lead">Only the selected hospital keeps that patient's journey, vitals, and case history.</p>
+        </div>
+        <div class="admin-top-controls">
+          <label class="control-chip">
+            <span data-i18n="controls.language">Language</span>
+            <select id="language-select" aria-label="Language">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
+              <option value="kn">ಕನ್ನಡ</option>
+            </select>
+          </label>
+          <button type="button" id="theme-toggle" class="theme-toggle">Dark mode</button>
+          <a class="back-link" href="/" data-i18n="admin.backToDispatch">Back to dispatch</a>
+        </div>
+      </header>
+
+      <section class="admin-grid">
+        <section class="panel login-panel">
+          <div class="panel-heading">
+            <p class="eyebrow" data-i18n="login.eyebrow">Hospital Login</p>
+            <h2 data-i18n="login.title">Authenticate by hospital name</h2>
+          </div>
+          <form id="admin-login-form" class="admin-form">
+            <label data-i18n="login.hospitalName">
+              Hospital name
+              <input id="hospital-name" name="hospital_name" placeholder="Enter exact hospital name" data-i18n-placeholder="login.hospitalPlaceholder" required />
+            </label>
+            <label data-i18n="login.password">
+              Password
+              <input id="hospital-password" name="password" type="password" value="1234" required />
+            </label>
+            <button type="submit" data-i18n="login.openDashboard">Open hospital dashboard</button>
+            <p id="admin-message" class="message" role="status"></p>
+          </form>
+        </section>
+
+        <section class="panel records-panel">
+          <div class="panel-heading">
+            <p class="eyebrow" data-i18n="dashboard.eyebrow">Hospital Dashboard</p>
+            <h2 id="admin-hospital-title">No hospital selected</h2>
+            <p id="admin-hospital-meta" class="lead">Login to inspect patient records for one hospital only.</p>
+          </div>
+          <div class="toolbar">
+            <button id="refresh-records" type="button" class="secondary" disabled data-i18n="dashboard.refresh">Refresh records</button>
+          </div>
+          <div id="admin-cases" class="admin-cases">
+            <article class="case-empty" data-i18n="dashboard.empty">Hospital-specific patient records will appear here after login.</article>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/admin.js" defer></script>
+  </body>
+</html>

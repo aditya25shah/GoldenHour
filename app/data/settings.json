@@ -1,0 +1,43 @@
+{
+  "emergency_types": [
+    "Heart attack",
+    "Stroke",
+    "Accident trauma",
+    "Respiratory distress",
+    "Pregnancy emergency",
+    "Unknown"
+  ],
+  "traffic_authorities": [
+    {
+      "area": "Central Zone",
+      "phone": "+10000000001"
+    },
+    {
+      "area": "North Zone",
+      "phone": "+10000000002"
+    },
+    {
+      "area": "South Zone",
+      "phone": "+10000000003"
+    },
+    {
+      "area": "East Zone",
+      "phone": "+10000000004"
+    },
+    {
+      "area": "West Zone",
+      "phone": "+10000000005"
+    }
+  ],
+  "external_services": {
+    "overpass_urls": [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter"
+    ],
+    "nominatim_search_url": "https://nominatim.openstreetmap.org/search",
+    "osrm_route_url": "https://router.project-osrm.org/route/v1/driving",
+    "hospital_search_radius_m": 5000,
+    "hospital_result_limit": 10
+  },
+  "alert_message_template": "Emergency is on the Way Please Act Soon !"
+}
